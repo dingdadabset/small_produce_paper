@@ -1,0 +1,39 @@
+<view class="students-page container">
+  <text class="section-title">学生管理</text>
+
+  <view class="student-list">
+    <view class="student-item card" wx:for="{{students}}" wx:key="id" bindtap="onStudentTap" data-id="{{item.id}}">
+      <view class="student-info">
+        <text class="student-name">{{item.name}}</text>
+        <text class="student-email">{{item.email}}</text>
+      </view>
+      <text class="student-date">{{item.created_at}}</text>
+    </view>
+    <view class="empty-state" wx:if="{{students.length === 0}}">
+      <text>暂无学生，请点击下方按钮添加</text>
+    </view>
+  </view>
+
+  <view class="add-modal" wx:if="{{showAddModal}}">
+    <view class="modal-mask" bindtap="onCloseModal"></view>
+    <view class="modal-content">
+      <text class="modal-title">添加学生</text>
+      <view class="form-group">
+        <text class="form-label">学生姓名</text>
+        <input class="input-field" placeholder="请输入学生姓名" bindinput="onNameInput" value="{{newName}}" />
+      </view>
+      <view class="form-group">
+        <text class="form-label">学生邮箱</text>
+        <input class="input-field" placeholder="请输入学生邮箱" bindinput="onStudentEmailInput" value="{{newEmail}}" />
+      </view>
+      <view class="modal-actions">
+        <button class="btn-secondary" bindtap="onCloseModal">取消</button>
+        <button class="btn-primary" bindtap="onAddStudent" loading="{{addLoading}}">添加</button>
+      </view>
+    </view>
+  </view>
+
+  <view class="fab-button" bindtap="onShowAddModal">
+    <text class="fab-icon">+</text>
+  </view>
+</view>

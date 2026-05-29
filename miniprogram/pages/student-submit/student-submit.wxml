@@ -1,0 +1,45 @@
+<view class="submit-page container">
+  <view class="page-header">
+    <text class="page-title">论文提交</text>
+    <text class="page-desc">请选择评审标准并上传论文PDF文件</text>
+  </view>
+
+  <view class="submit-form card" wx:if="{{!submitted}}">
+    <view class="form-group">
+      <text class="form-label">评审标准</text>
+      <picker bindchange="onStandardChange" value="{{standardIndex}}" range="{{standards}}" range-key="title">
+        <view class="picker-field">
+          <text wx:if="{{standardIndex >= 0}}">{{standards[standardIndex].title}}</text>
+          <text class="placeholder" wx:else>请选择评审标准</text>
+        </view>
+      </picker>
+    </view>
+
+    <view class="form-group">
+      <text class="form-label">论文文件</text>
+      <view class="file-picker" bindtap="onChooseFile">
+        <text class="file-picker-text" wx:if="{{!selectedFile}}">点击选择PDF文件</text>
+        <view class="selected-file" wx:else>
+          <text class="file-name">{{selectedFile.name}}</text>
+          <text class="file-size">{{selectedFile.size > 1048576 ? (selectedFile.size / 1048576).toFixed(1) + 'MB' : (selectedFile.size / 1024).toFixed(0) + 'KB'}}</text>
+        </view>
+      </view>
+    </view>
+
+    <view class="progress-bar" wx:if="{{uploading}}">
+      <view class="progress-inner" style="width: {{uploadProgress}}%"></view>
+    </view>
+
+    <button class="btn-primary submit-btn" bindtap="onSubmit" loading="{{uploading}}" disabled="{{!selectedFile || standardIndex < 0}}">提交论文</button>
+  </view>
+
+  <view class="success-card card" wx:if="{{submitted}}">
+    <view class="success-icon">
+      <text class="checkmark">&#10003;</text>
+    </view>
+    <text class="success-title">提交成功</text>
+    <text class="success-desc">论文已成功提交，版本号：第{{submissionVersion}}版</text>
+    <text class="success-hint">导师审阅后将通过邮件通知您修改意见</text>
+    <button class="btn-secondary" bindtap="onReset">继续提交</button>
+  </view>
+</view>

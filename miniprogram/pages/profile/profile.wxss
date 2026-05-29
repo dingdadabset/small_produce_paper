@@ -1,0 +1,65 @@
+.profile-page {
+  padding-bottom: 60rpx;
+}
+
+.profile-header {
+  text-align: center;
+  padding: 40rpx;
+}
+
+.avatar {
+  width: 120rpx;
+  height: 120rpx;
+  background-color: #1a73e8;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 20rpx;
+}
+
+.avatar-text {
+  font-size: 48rpx;
+  color: #ffffff;
+  font-weight: 700;
+}
+
+.profile-name {
+  display: block;
+  font-size: 36rpx;
+  font-weight: 700;
+  color: #333333;
+}
+
+.profile-email {
+  display: block;
+  font-size: 26rpx;
+  color: #999999;
+  margin-top: 8rpx;
+}
+
+.settings-section {
+  margin-top: 30rpx;
+}
+
+.settings-card {
+  padding: 30rpx;
+}
+
+.form-group {
+  margin-bottom: 24rpx;
+}
+
+.save-btn {
+  width: 100%;
+  margin-top: 10rpx;
+}
+
+.logout-section {
+  margin-top: 60rpx;
+  padding: 0 30rpx;
+}
+
+.logout-btn {
+  width: 100%;
+}

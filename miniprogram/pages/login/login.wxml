@@ -1,0 +1,45 @@
+<view class="login-page">
+  <view class="login-header">
+    <text class="login-title">论文辅导系统</text>
+    <text class="login-subtitle">硕士论文智能审阅平台</text>
+  </view>
+
+  <view class="login-form card">
+    <view class="form-group">
+      <text class="form-label">邮箱地址</text>
+      <input class="input-field" type="text" placeholder="请输入邮箱" bindinput="onEmailInput" value="{{email}}" />
+    </view>
+
+    <view class="form-group">
+      <text class="form-label">登录密码</text>
+      <input class="input-field" type="password" placeholder="请输入密码" bindinput="onPasswordInput" value="{{password}}" />
+    </view>
+
+    <button class="btn-primary login-btn" bindtap="onLogin" loading="{{loading}}">登录</button>
+
+    <view class="register-link" bindtap="onRegister">
+      <text>还没有账号？点击注册</text>
+    </view>
+  </view>
+
+  <view class="register-form card" wx:if="{{showRegister}}">
+    <text class="section-title">注册新账号</text>
+
+    <view class="form-group">
+      <text class="form-label">姓名</text>
+      <input class="input-field" type="text" placeholder="请输入姓名" bindinput="onRegNameInput" value="{{regName}}" />
+    </view>
+
+    <view class="form-group">
+      <text class="form-label">邮箱地址</text>
+      <input class="input-field" type="text" placeholder="请输入邮箱" bindinput="onRegEmailInput" value="{{regEmail}}" />
+    </view>
+
+    <view class="form-group">
+      <text class="form-label">设置密码</text>
+      <input class="input-field" type="password" placeholder="请设置密码" bindinput="onRegPasswordInput" value="{{regPassword}}" />
+    </view>
+
+    <button class="btn-primary login-btn" bindtap="onSubmitRegister" loading="{{regLoading}}">注册</button>
+  </view>
+</view>

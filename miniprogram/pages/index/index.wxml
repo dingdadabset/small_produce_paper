@@ -1,0 +1,49 @@
+<view class="dashboard-page container">
+  <view class="greeting-section">
+    <text class="greeting-text">你好，{{advisorName}}</text>
+    <text class="greeting-subtitle">欢迎使用论文辅导系统</text>
+  </view>
+
+  <view class="stats-section">
+    <view class="stats-row">
+      <view class="stat-card card">
+        <text class="stat-number">{{studentCount}}</text>
+        <text class="stat-label">学生总数</text>
+      </view>
+      <view class="stat-card card">
+        <text class="stat-number">{{pendingCount}}</text>
+        <text class="stat-label">待审论文</text>
+      </view>
+    </view>
+    <view class="stats-row">
+      <view class="stat-card card">
+        <text class="stat-number">{{reviewingCount}}</text>
+        <text class="stat-label">审阅中</text>
+      </view>
+      <view class="stat-card card">
+        <text class="stat-number">{{approvedCount}}</text>
+        <text class="stat-label">已通过</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="recent-section">
+    <text class="section-title">最近提交</text>
+    <view class="submission-list">
+      <view class="submission-item card" wx:for="{{recentSubmissions}}" wx:key="id" bindtap="onSubmissionTap" data-id="{{item.id}}">
+        <view class="submission-header">
+          <text class="student-name">{{item.student_name}}</text>
+          <text class="status-badge status-{{item.status}}">{{item.status_text}}</text>
+        </view>
+        <view class="submission-info">
+          <text class="filename">{{item.filename}}</text>
+          <text class="version">第{{item.version}}版</text>
+        </view>
+        <text class="submit-date">{{item.submitted_at}}</text>
+      </view>
+      <view class="empty-state" wx:if="{{recentSubmissions.length === 0}}">
+        <text>暂无论文提交</text>
+      </view>
+    </view>
+  </view>
+</view>

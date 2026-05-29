@@ -1,0 +1,32 @@
+<view class="standards-page container">
+  <text class="section-title">评审标准文档</text>
+
+  <view class="standard-list">
+    <view class="standard-item card" wx:for="{{standards}}" wx:key="id">
+      <view class="standard-info">
+        <text class="standard-title">{{item.title}}</text>
+        <text class="standard-file">{{item.filename}}</text>
+      </view>
+      <text class="standard-date">{{item.uploaded_at}}</text>
+    </view>
+    <view class="empty-state" wx:if="{{standards.length === 0}}">
+      <text>暂无评审标准文档，请上传</text>
+    </view>
+  </view>
+
+  <view class="upload-section card">
+    <text class="section-title">上传新标准</text>
+    <view class="form-group">
+      <text class="form-label">标准名称</text>
+      <input class="input-field" placeholder="请输入标准名称" bindinput="onTitleInput" value="{{title}}" />
+    </view>
+    <view class="file-picker" bindtap="onChooseFile">
+      <text class="file-picker-text" wx:if="{{!selectedFile}}">点击选择文件</text>
+      <text class="file-picker-text selected" wx:else>{{selectedFile.name}}</text>
+    </view>
+    <view class="progress-bar" wx:if="{{uploading}}">
+      <view class="progress-inner" style="width: {{uploadProgress}}%"></view>
+    </view>
+    <button class="btn-primary upload-btn" bindtap="onUpload" loading="{{uploading}}" disabled="{{!selectedFile || !title}}">上传标准</button>
+  </view>
+</view>

@@ -1,0 +1,38 @@
+<view class="submissions-page container">
+  <text class="section-title">论文管理</text>
+
+  <view class="filter-bar">
+    <view class="filter-item {{currentFilter === 'all' ? 'active' : ''}}" bindtap="onFilterChange" data-filter="all">
+      <text>全部</text>
+    </view>
+    <view class="filter-item {{currentFilter === 'pending' ? 'active' : ''}}" bindtap="onFilterChange" data-filter="pending">
+      <text>待审阅</text>
+    </view>
+    <view class="filter-item {{currentFilter === 'reviewing' ? 'active' : ''}}" bindtap="onFilterChange" data-filter="reviewing">
+      <text>审阅中</text>
+    </view>
+    <view class="filter-item {{currentFilter === 'revision' ? 'active' : ''}}" bindtap="onFilterChange" data-filter="revision">
+      <text>需修改</text>
+    </view>
+    <view class="filter-item {{currentFilter === 'approved' ? 'active' : ''}}" bindtap="onFilterChange" data-filter="approved">
+      <text>已通过</text>
+    </view>
+  </view>
+
+  <view class="submissions-list">
+    <view class="submission-item card" wx:for="{{filteredSubmissions}}" wx:key="id" bindtap="onSubmissionTap" data-id="{{item.id}}">
+      <view class="submission-header">
+        <text class="student-name">{{item.student_name}}</text>
+        <text class="status-badge status-{{item.status}}">{{item.status_text}}</text>
+      </view>
+      <view class="submission-info">
+        <text class="filename">{{item.filename}}</text>
+        <text class="version">第{{item.version}}版</text>
+      </view>
+      <text class="submit-date">提交于: {{item.submitted_at}}</text>
+    </view>
+    <view class="empty-state" wx:if="{{filteredSubmissions.length === 0}}">
+      <text>暂无相关论文提交</text>
+    </view>
+  </view>
+</view>

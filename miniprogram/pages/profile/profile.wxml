@@ -1,0 +1,55 @@
+<view class="profile-page container">
+  <view class="profile-header card">
+    <view class="avatar">
+      <text class="avatar-text">{{avatarLetter}}</text>
+    </view>
+    <text class="profile-name">{{advisorName}}</text>
+    <text class="profile-email">{{advisorEmail}}</text>
+  </view>
+
+  <view class="settings-section">
+    <text class="section-title">邮件设置 (SMTP)</text>
+    <view class="settings-card card">
+      <view class="form-group">
+        <text class="form-label">SMTP服务器</text>
+        <input class="input-field" placeholder="如: smtp.qq.com" bindinput="onSmtpHostInput" value="{{smtpHost}}" />
+      </view>
+      <view class="form-group">
+        <text class="form-label">端口</text>
+        <input class="input-field" type="number" placeholder="如: 587" bindinput="onSmtpPortInput" value="{{smtpPort}}" />
+      </view>
+      <view class="form-group">
+        <text class="form-label">账号</text>
+        <input class="input-field" placeholder="请输入SMTP账号" bindinput="onSmtpUserInput" value="{{smtpUser}}" />
+      </view>
+      <view class="form-group">
+        <text class="form-label">密码/授权码</text>
+        <input class="input-field" type="password" placeholder="请输入SMTP密码" bindinput="onSmtpPasswordInput" value="{{smtpPassword}}" />
+      </view>
+      <button class="btn-primary save-btn" bindtap="onSaveSmtp">保存邮件设置</button>
+    </view>
+  </view>
+
+  <view class="settings-section">
+    <text class="section-title">AI分析设置</text>
+    <view class="settings-card card">
+      <view class="form-group">
+        <text class="form-label">API地址</text>
+        <input class="input-field" placeholder="如: https://api.openai.com/v1/chat/completions" bindinput="onLlmUrlInput" value="{{llmUrl}}" />
+      </view>
+      <view class="form-group">
+        <text class="form-label">API密钥</text>
+        <input class="input-field" type="password" placeholder="请输入API密钥" bindinput="onLlmKeyInput" value="{{llmKey}}" />
+      </view>
+      <view class="form-group">
+        <text class="form-label">模型名称</text>
+        <input class="input-field" placeholder="如: gpt-4" bindinput="onLlmModelInput" value="{{llmModel}}" />
+      </view>
+      <button class="btn-primary save-btn" bindtap="onSaveLlm">保存AI设置</button>
+    </view>
+  </view>
+
+  <view class="logout-section">
+    <button class="btn-danger logout-btn" bindtap="onLogout">退出登录</button>
+  </view>
+</view>

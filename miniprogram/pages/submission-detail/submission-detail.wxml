@@ -1,0 +1,53 @@
+<view class="detail-page container">
+  <view class="thesis-info card" wx:if="{{submission}}">
+    <view class="info-header">
+      <text class="student-name">{{submission.student_name}}</text>
+      <text class="status-badge status-{{submission.status}}">{{submission.status_text}}</text>
+    </view>
+    <view class="info-row">
+      <text class="info-label">文件名：</text>
+      <text class="info-value">{{submission.filename}}</text>
+    </view>
+    <view class="info-row">
+      <text class="info-label">版本号：</text>
+      <text class="info-value">第{{submission.version}}版</text>
+    </view>
+    <view class="info-row">
+      <text class="info-label">提交时间：</text>
+      <text class="info-value">{{submission.submitted_at}}</text>
+    </view>
+  </view>
+
+  <view class="action-section" wx:if="{{submission && submission.status !== 'approved'}}">
+    <button class="btn-primary action-btn" bindtap="onAnalyze" loading="{{analyzing}}">分析论文</button>
+    <button class="btn-secondary action-btn" bindtap="onApprove" loading="{{approving}}" wx:if="{{submission.status === 'revision' || submission.status === 'reviewing'}}">通过审核</button>
+  </view>
+
+  <view class="reviews-section" wx:if="{{reviews.length > 0}}">
+    <text class="section-title">审阅记录</text>
+    <view class="review-item card" wx:for="{{reviews}}" wx:key="id">
+      <view class="review-header" bindtap="onToggleReview" data-index="{{index}}">
+        <view class="review-summary">
+          <text class="review-date">{{item.reviewed_at}}</text>
+          <text class="issue-count">{{item.issue_count}}个问题</text>
+        </view>
+        <text class="expand-icon">{{expandedReview === index ? '收起' : '展开'}}</text>
+      </view>
+      <view class="issues-list" wx:if="{{expandedReview === index}}">
+        <view class="issue-item" wx:for="{{item.issues}}" wx:for-item="issue" wx:key="index">
+          <view class="issue-header">
+            <text class="page-badge">P{{issue.page}}</text>
+            <text class="category-tag category-{{issue.category}}">{{issue.category}}</text>
+            <text class="severity severity-{{issue.severity}}">{{issue.severity}}</text>
+          </view>
+          <text class="issue-desc">{{issue.description}}</text>
+          <text class="issue-suggestion">建议：{{issue.suggestion}}</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <view class="empty-state" wx:if="{{reviews.length === 0 && submission}}">
+    <text>暂无审阅记录，请点击"分析论文"开始审阅</text>
+  </view>
+</view>

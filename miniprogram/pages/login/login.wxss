@@ -1,0 +1,49 @@
+.login-page {
+  min-height: 100vh;
+  padding: 80rpx 40rpx;
+  background-color: #f5f5f5;
+}
+
+.login-header {
+  text-align: center;
+  margin-bottom: 60rpx;
+}
+
+.login-title {
+  display: block;
+  font-size: 48rpx;
+  font-weight: 700;
+  color: #1a73e8;
+  margin-bottom: 16rpx;
+}
+
+.login-subtitle {
+  display: block;
+  font-size: 28rpx;
+  color: #666666;
+}
+
+.login-form {
+  padding: 40rpx;
+}
+
+.form-group {
+  margin-bottom: 30rpx;
+}
+
+.login-btn {
+  width: 100%;
+  margin-top: 20rpx;
+}
+
+.register-link {
+  text-align: center;
+  margin-top: 30rpx;
+  color: #1a73e8;
+  font-size: 26rpx;
+}
+
+.register-form {
+  padding: 40rpx;
+  margin-top: 30rpx;
+}

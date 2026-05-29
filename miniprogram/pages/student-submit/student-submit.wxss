@@ -1,0 +1,141 @@
+.submit-page {
+  padding-bottom: 30rpx;
+}
+
+.page-header {
+  margin-bottom: 30rpx;
+}
+
+.page-title {
+  display: block;
+  font-size: 40rpx;
+  font-weight: 700;
+  color: #1a73e8;
+}
+
+.page-desc {
+  display: block;
+  font-size: 26rpx;
+  color: #666666;
+  margin-top: 8rpx;
+}
+
+.submit-form {
+  padding: 40rpx;
+}
+
+.form-group {
+  margin-bottom: 30rpx;
+}
+
+.picker-field {
+  height: 80rpx;
+  border: 2rpx solid #e0e0e0;
+  border-radius: 8rpx;
+  padding: 0 24rpx;
+  display: flex;
+  align-items: center;
+  font-size: 28rpx;
+}
+
+.picker-field .placeholder {
+  color: #999999;
+}
+
+.file-picker {
+  width: 100%;
+  min-height: 160rpx;
+  border: 2rpx dashed #cccccc;
+  border-radius: 8rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20rpx;
+  box-sizing: border-box;
+}
+
+.file-picker-text {
+  font-size: 28rpx;
+  color: #999999;
+}
+
+.selected-file {
+  text-align: center;
+}
+
+.file-name {
+  display: block;
+  font-size: 28rpx;
+  color: #1a73e8;
+  word-break: break-all;
+}
+
+.file-size {
+  display: block;
+  font-size: 24rpx;
+  color: #999999;
+  margin-top: 8rpx;
+}
+
+.progress-bar {
+  height: 8rpx;
+  background-color: #e0e0e0;
+  border-radius: 4rpx;
+  margin-bottom: 24rpx;
+  overflow: hidden;
+}
+
+.progress-inner {
+  height: 100%;
+  background-color: #1a73e8;
+  border-radius: 4rpx;
+  transition: width 0.3s;
+}
+
+.submit-btn {
+  width: 100%;
+  margin-top: 20rpx;
+}
+
+.success-card {
+  text-align: center;
+  padding: 60rpx 40rpx;
+}
+
+.success-icon {
+  width: 120rpx;
+  height: 120rpx;
+  background-color: #e8f5e9;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 30rpx;
+}
+
+.checkmark {
+  font-size: 60rpx;
+  color: #2e7d32;
+}
+
+.success-title {
+  display: block;
+  font-size: 36rpx;
+  font-weight: 700;
+  color: #2e7d32;
+  margin-bottom: 16rpx;
+}
+
+.success-desc {
+  display: block;
+  font-size: 28rpx;
+  color: #333333;
+  margin-bottom: 12rpx;
+}
+
+.success-hint {
+  display: block;
+  font-size: 24rpx;
+  color: #999999;
+  margin-bottom: 40rpx;
+}
