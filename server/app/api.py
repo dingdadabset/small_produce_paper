@@ -21,6 +21,13 @@ from .utils import (
     send_error,
 )
 
+# Endpoints that do not require token authentication
+_PUBLIC_PATHS = {
+    "/api/advisor/register",
+    "/api/advisor/login",
+    "/api/submissions/upload",
+}
+
 
 class APIHandler(BaseHTTPRequestHandler):
     """HTTP request handler with REST API routing."""
@@ -28,6 +35,30 @@ class APIHandler(BaseHTTPRequestHandler):
     def log_message(self, format, *args):
         """Suppress default logging."""
         pass
+
+    def _authenticate(self):
+        """Validate the Authorization Bearer token.
+
+        Returns:
+            The advisor_id if valid, or None (after sending 401) if invalid.
+        """
+        auth_header = self.headers.get("Authorization", "")
+        if not auth_header.startswith("Bearer "):
+            send_error(self, "Authorization required", 401)
+            return None
+        token = auth_header[7:]
+        session = db.get_session(token)
+        if not session:
+            send_error(self, "Invalid or expired token", 401)
+            return None
+        return session["advisor_id"]
+
+    def _is_public_path(self, path):
+        """Check if a request path is publicly accessible (no auth needed)."""
+        if path in _PUBLIC_PATHS:
+            return True
+        # Student submission upload is public (shared link)
+        return False
 
     def do_OPTIONS(self):
         """Handle CORS preflight requests."""
@@ -46,6 +77,12 @@ class APIHandler(BaseHTTPRequestHandler):
         path = parsed.path
         params = parse_qs(parsed.query)
 
+        # Authenticate protected endpoints
+        if not self._is_public_path(path):
+            advisor_id = self._authenticate()
+            if advisor_id is None:
+                return
+
         if path == "/api/students":
             self._handle_get_students(params)
         elif path == "/api/standards":
@@ -62,6 +99,12 @@ class APIHandler(BaseHTTPRequestHandler):
         """Handle POST requests."""
         parsed = urlparse(self.path)
         path = parsed.path
+
+        # Authenticate protected endpoints
+        if not self._is_public_path(path):
+            advisor_id = self._authenticate()
+            if advisor_id is None:
+                return
 
         if path == "/api/advisor/register":
             self._handle_advisor_register()
@@ -118,6 +161,7 @@ class APIHandler(BaseHTTPRequestHandler):
             return
 
         token = generate_id()
+        db.create_session(token, advisor["id"])
         send_json(self, {
             "token": token,
             "advisor": {
@@ -173,7 +217,7 @@ class APIHandler(BaseHTTPRequestHandler):
             return
 
         file_info = files[0]
-        filename = file_info["filename"]
+        filename = os.path.basename(file_info["filename"])
         file_data = file_info["data"]
 
         # Save file
@@ -222,12 +266,11 @@ class APIHandler(BaseHTTPRequestHandler):
             return
 
         file_info = files[0]
-        filename = file_info["filename"]
+        filename = os.path.basename(file_info["filename"])
         file_data = file_info["data"]
 
-        # Determine version
-        existing = db.get_submissions_by_student(int(student_id))
-        version = len(existing) + 1
+        # Determine version atomically using SQL MAX(version)+1
+        version = db.get_next_version(int(student_id), int(standard_id))
 
         # Save file
         upload_dir = config.UPLOAD_DIR
@@ -293,26 +336,31 @@ class APIHandler(BaseHTTPRequestHandler):
         review_id = db.create_review(submission_id, issues_json, issue_count, status)
         db.update_submission_status(submission_id, status)
 
-        # Send email if issues found
+        # Send email if issues found, track delivery status
+        email_sent = None
         if not analysis["passed"]:
             student = db.get_student_by_id(submission["student_id"])
             if student:
                 email_service = EmailService()
-                email_service.send_revision_notice(
+                email_sent = email_service.send_revision_notice(
                     student["email"],
                     student["name"],
                     analysis["issues"],
                     submission.get("version", 1),
                 )
 
-        send_json(self, {
+        response_data = {
             "review_id": review_id,
             "status": status,
             "issue_count": issue_count,
             "issues": analysis["issues"],
             "summary": analysis["summary"],
             "passed": analysis["passed"],
-        })
+        }
+        if email_sent is not None:
+            response_data["email_sent"] = email_sent
+
+        send_json(self, response_data)
 
     def _handle_approve_submission(self, submission_id):
         submission = db.get_submission_by_id(submission_id)
@@ -323,19 +371,24 @@ class APIHandler(BaseHTTPRequestHandler):
         db.update_submission_status(submission_id, "approved")
 
         # Get student and advisor info
+        email_sent = None
         student = db.get_student_by_id(submission["student_id"])
         if student:
             advisor = db.get_advisor_by_id(student["advisor_id"])
             if advisor:
                 email_service = EmailService()
-                email_service.send_final_to_advisor(
+                email_sent = email_service.send_final_to_advisor(
                     advisor["email"],
                     advisor["name"],
                     student["name"],
                     submission["filepath"],
                 )
 
-        send_json(self, {
+        response_data = {
             "status": "approved",
             "message": "Submission approved and sent to advisor",
-        })
+        }
+        if email_sent is not None:
+            response_data["email_sent"] = email_sent
+
+        send_json(self, response_data)

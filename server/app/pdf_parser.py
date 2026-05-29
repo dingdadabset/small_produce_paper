@@ -1,11 +1,24 @@
 """PDF text extraction module for the Thesis Review System.
 
 Implements basic PDF text extraction using only the standard library.
-For production use, a proper PDF library would be recommended.
+
+LIMITATION: This parser uses regex-based extraction of Tj/TJ text operators
+with direct byte-to-UTF-8 decoding. It works for simple Latin-text PDFs but
+will NOT correctly extract text from CIDFont-based Chinese PDFs (which use
+glyph indices and ToUnicode CMap mappings). Most Chinese academic papers use
+CIDFont encoding, so this parser will return empty or garbled text for them.
+
+For production use with Chinese PDFs, consider using an external tool as a
+fallback:
+  - pdftotext (from poppler-utils): subprocess.run(['pdftotext', filepath, '-'])
+  - pdfminer.six (Python library, if third-party packages are allowed)
 """
 
+import logging
 import zlib
 import re
+
+logger = logging.getLogger(__name__)
 
 
 class PDFParser:
@@ -98,7 +111,13 @@ class PDFParser:
                 pages.append({"page_num": 1, "text": combined})
                 page_count = 1
         else:
-            # No text found, return empty pages
+            # No text found - likely a CIDFont-based Chinese PDF or scanned document.
+            # See module docstring for recommended fallbacks (e.g. pdftotext).
+            logger.warning(
+                "PDF text extraction returned no text. "
+                "If this is a Chinese PDF, it likely uses CIDFont encoding "
+                "which this parser cannot decode. Consider using pdftotext as a fallback."
+            )
             for i in range(max(page_count, 1)):
                 pages.append({"page_num": i + 1, "text": ""})
             if page_count == 0:

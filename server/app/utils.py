@@ -158,17 +158,21 @@ def send_error(handler, message, status=400):
 
 
 def hash_password(password):
-    """Hash a password with salt using SHA-256.
+    """Hash a password with salt using PBKDF2-HMAC-SHA256.
+
+    Uses 100,000 iterations to resist brute-force attacks.
 
     Args:
         password: Plain text password.
 
     Returns:
-        String in format 'salt:hash'.
+        String in format 'salt:hash' (both hex-encoded).
     """
-    salt = os.urandom(16).hex()
-    pw_hash = hashlib.sha256((salt + password).encode("utf-8")).hexdigest()
-    return f"{salt}:{pw_hash}"
+    salt = os.urandom(16)
+    pw_hash = hashlib.pbkdf2_hmac(
+        "sha256", password.encode("utf-8"), salt, 100_000
+    )
+    return f"{salt.hex()}:{pw_hash.hex()}"
 
 
 def verify_password(password, stored_hash):
@@ -182,9 +186,13 @@ def verify_password(password, stored_hash):
         True if password matches, False otherwise.
     """
     try:
-        salt, pw_hash = stored_hash.split(":", 1)
-        computed = hashlib.sha256((salt + password).encode("utf-8")).hexdigest()
-        return computed == pw_hash
+        salt_hex, pw_hash_hex = stored_hash.split(":", 1)
+        salt = bytes.fromhex(salt_hex)
+        expected = bytes.fromhex(pw_hash_hex)
+        computed = hashlib.pbkdf2_hmac(
+            "sha256", password.encode("utf-8"), salt, 100_000
+        )
+        return computed == expected
     except (ValueError, AttributeError):
         return False
 

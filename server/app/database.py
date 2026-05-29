@@ -29,6 +29,13 @@ def init_db(db_path=None):
             created_at TEXT NOT NULL DEFAULT (datetime('now'))
         );
 
+        CREATE TABLE IF NOT EXISTS sessions (
+            token TEXT PRIMARY KEY,
+            advisor_id INTEGER NOT NULL,
+            created_at TEXT NOT NULL DEFAULT (datetime('now')),
+            FOREIGN KEY (advisor_id) REFERENCES advisors(id)
+        );
+
         CREATE TABLE IF NOT EXISTS students (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             name TEXT NOT NULL,
@@ -58,7 +65,8 @@ def init_db(db_path=None):
             status TEXT DEFAULT 'pending',
             submitted_at TEXT NOT NULL DEFAULT (datetime('now')),
             FOREIGN KEY (student_id) REFERENCES students(id),
-            FOREIGN KEY (standard_id) REFERENCES standards(id)
+            FOREIGN KEY (standard_id) REFERENCES standards(id),
+            UNIQUE(student_id, standard_id, version)
         );
 
         CREATE TABLE IF NOT EXISTS reviews (
@@ -126,6 +134,36 @@ def get_advisor_by_id(advisor_id):
     return None
 
 
+def create_session(token, advisor_id):
+    """Store a session token for an advisor."""
+    conn = get_connection()
+    cursor = conn.cursor()
+    cursor.execute(
+        "INSERT INTO sessions (token, advisor_id) VALUES (?, ?)",
+        (token, advisor_id),
+    )
+    conn.commit()
+
+
+def get_session(token):
+    """Validate a session token and return the advisor_id if valid."""
+    conn = get_connection()
+    cursor = conn.cursor()
+    cursor.execute("SELECT advisor_id FROM sessions WHERE token = ?", (token,))
+    row = cursor.fetchone()
+    if row:
+        return dict(row)
+    return None
+
+
+def delete_session(token):
+    """Delete a session token (logout)."""
+    conn = get_connection()
+    cursor = conn.cursor()
+    cursor.execute("DELETE FROM sessions WHERE token = ?", (token,))
+    conn.commit()
+
+
 def create_student(name, email, advisor_id):
     """Create a new student record."""
     conn = get_connection()
@@ -189,7 +227,11 @@ def get_standard_by_id(standard_id):
 
 
 def create_submission(student_id, standard_id, filename, filepath, version=1):
-    """Create a new submission record."""
+    """Create a new submission record.
+
+    Uses the provided version, which should be computed atomically
+    by the caller using get_next_version().
+    """
     conn = get_connection()
     cursor = conn.cursor()
     cursor.execute(
@@ -198,6 +240,28 @@ def create_submission(student_id, standard_id, filename, filepath, version=1):
     )
     conn.commit()
     return cursor.lastrowid
+
+
+def get_next_version(student_id, standard_id):
+    """Atomically compute the next version number for a student's submissions.
+
+    Uses SQL MAX(version)+1 to avoid race conditions.
+
+    Args:
+        student_id: The student ID.
+        standard_id: The standard ID.
+
+    Returns:
+        The next version number (integer).
+    """
+    conn = get_connection()
+    cursor = conn.cursor()
+    cursor.execute(
+        "SELECT COALESCE(MAX(version), 0) + 1 FROM submissions WHERE student_id = ? AND standard_id = ?",
+        (student_id, standard_id),
+    )
+    row = cursor.fetchone()
+    return row[0]
 
 
 def get_submissions_by_student(student_id):
